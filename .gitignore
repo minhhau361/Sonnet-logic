@@ -1,0 +1,16 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+# Khoá ký: không bao giờ commit
+*.jks
+*.keystore
+
+# IDE / hệ điều hành
+.idea/
+*.iml
+.kotlin/
+.DS_Store
