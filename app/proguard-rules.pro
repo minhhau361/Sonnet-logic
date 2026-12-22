@@ -1,8 +1,6 @@
-# Quy tac R8 cho ban release — muc tieu: xoa sach moi dau vet ten goc va
-# luong goi ham, de decompiler (jadx, apktool...) chi con doc duoc bytecode
-# ngau nhien, khong con doc duoc "cau chuyen" cua logic/luong man hinh.
-
-# --- Doi ten toi da, gom het class vao 1 goi rong, dung lai ten tung duoc giai phong ---
+# =====================================================================
+# 1. LAM ROI TOI DA & PHA CAU TRUC PACKAGE
+# =====================================================================
 -repackageclasses ''
 -flattenpackagehierarchy ''
 -allowaccessmodification
@@ -10,18 +8,51 @@
 -optimizationpasses 5
 -mergeinterfacesaggressively
 
-# --- Khong giu ten file nguon that -> stack trace (neu co) cung vo nghia ---
+# Ap dung tu dien ky tu gay lu mat (dict.txt)
+-obfuscationdictionary dict.txt
+-classobfuscationdictionary dict.txt
+-packageobfuscationdictionary dict.txt
+
+# =====================================================================
+# 2. XOA TEN FILE GOC, SO DONG & METADATA KOTLIN
+# =====================================================================
 -renamesourcefileattribute ''
 
-# Khong khai bao -keepattributes nao ca: mac dinh R8 se xoa toan bo
-# Signature / InnerClasses / EnclosingMethod / so dong / annotation (bao gom
-# ca kotlin.Metadata). Day la buoc quan trong nhat: neu kotlin.Metadata con
-# sot lai, cong cu decompile Kotlin (jadx-kotlin, ...) co the doc lai gan
-# nguyen ten tham so va cau truc ham dù class/method da bi doi ten.
+# =====================================================================
+# 3. XOA SACH TEN THAM SO AN CUA KOTLIN (QUAN TRONG)
+# Mac dinh Kotlin chen ten bien goc vao checkNotNullParameter(..., "tenBien").
+# Xoa dong nay se giau sach ten tham so cua moi ham Kotlin.
+# =====================================================================
+-assumenosideeffects class kotlin.jvm.internal.Intrinsics {
+    public static void checkNotNull(java.lang.Object);
+    public static void checkNotNull(java.lang.Object, java.lang.String);
+    public static void checkExpressionValueIsNotNull(java.lang.Object, java.lang.String);
+    public static void checkNotNullExpressionValue(java.lang.Object, java.lang.String);
+    public static void checkParameterIsNotNull(java.lang.Object, java.lang.String);
+    public static void checkNotNullParameter(java.lang.Object, java.lang.String);
+    public static void checkReturnedValueIsNotNull(java.lang.Object, java.lang.String);
+    public static void checkFieldIsNotNull(java.lang.Object, java.lang.String);
+}
 
-# --- App khong dung reflection / Parcelable / enum.valueOf(String) nen co
-#     the rut gon toi da ma khong lo gay runtime. Neu sau nay them thu vien
-#     dung reflection (Gson, Moshi, Room...) can bo sung -keep rieng. ---
+# =====================================================================
+# 4. XOA SACH TOAN BO LENH IN LOG & PRINTLN KHI BUILD RELEASE
+# =====================================================================
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+    public static int w(...);
+    public static int e(...);
+    public static int wtf(...);
+}
 
-# Giu lai cac class he thong Android bat buoc (Activity, hang so R...) da
-# duoc dinh kem san qua getDefaultProguardFile("proguard-android-optimize.txt").
+-assumenosideeffects class kotlin.io.ConsoleKt {
+    public static void print(...);
+    public static void println(...);
+}
+
+-assumenosideeffects class java.io.PrintStream {
+    public void print(...);
+    public void println(...);
+}
